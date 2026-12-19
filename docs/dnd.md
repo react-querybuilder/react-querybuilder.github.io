@@ -8,7 +8,7 @@ To enable drag-and-drop on a query builder, render the `QueryBuilderDnD` context
 
 The `@react-querybuilder/dnd` package supports multiple drag-and-drop libraries through an **adapter** pattern. Each adapter is available as a separate subpath import (e.g., `@react-querybuilder/dnd/react-dnd`), so only the adapter you use—and its corresponding library—needs to be installed.
 
-> ***Note:** The [`enableDragAndDrop`](/docs/components/querybuilder.md#enabledraganddrop) prop doesn't need to be set directly on the [`QueryBuilder`](/docs/components/querybuilder.md) component unless it's explicitly `false` to override the implicit `true` value set by `QueryBuilderDnD`.*
+> *__Note:__ The [`enableDragAndDrop`](/docs/components/querybuilder.md#enabledraganddrop) prop doesn't need to be set directly on the [`QueryBuilder`](/docs/components/querybuilder.md) component unless it's explicitly `false` to override the implicit `true` value set by `QueryBuilderDnD`.*
 
 When the `enableDragAndDrop` prop is `true`, a [drag handle](/docs/components/draghandle.md) appears on the left side of each rule and group header. Clicking and dragging the handle element allows users to visually reorder rules and groups.
 

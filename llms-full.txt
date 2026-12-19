@@ -308,18 +308,18 @@ Official component packages for several popular style libraries are available un
 
 See each component package in action by selecting the "Style library" option on the [demo page](/demo). The "Demo" links below load the demo with that library preselected, while [CodeSandbox](https://codesandbox.io)/[StackBlitz](https://stackblitz.com) links open editable examples on their respective platforms.
 
-| Official site                                       | Compatibility package                                                                        | Demo                                          | CodeSandbox                         | StackBlitz                               |
-| --------------------------------------------------- | -------------------------------------------------------------------------------------------- | --------------------------------------------- | ----------------------------------- | ---------------------------------------- |
-| [Ant Design](https://ant.design/)                   | [@react-querybuilder/antd](https://www.npmjs.com/package/@react-querybuilder/antd)           | [Demo](/demo/antd)                            | [CodeSandbox](/sandbox?t=antd)      | [StackBlitz](/sandbox?p=sb\&t=antd)      |
-| [Bootstrap](https://getbootstrap.com/)              | [@react-querybuilder/bootstrap](https://www.npmjs.com/package/@react-querybuilder/bootstrap) | [Demo](/demo/bootstrap)                       | [CodeSandbox](/sandbox?t=bootstrap) | [StackBlitz](/sandbox?p=sb\&t=bootstrap) |
-| [Bulma](https://bulma.io/)                          | [@react-querybuilder/bulma](https://www.npmjs.com/package/@react-querybuilder/bulma)         | [Demo](/demo/bulma)                           | [CodeSandbox](/sandbox?t=bulma)     | [StackBlitz](/sandbox?p=sb\&t=bulma)     |
-| [Chakra UI](https://chakra-ui.com/)                 | [@react-querybuilder/chakra](https://www.npmjs.com/package/@react-querybuilder/chakra)       | [Demo](/demo/chakra)                          | [CodeSandbox](/sandbox?t=chakra)    | [StackBlitz](/sandbox?p=sb\&t=chakra)    |
-| [Fluent UI](https://github.com/microsoft/fluentui/) | [@react-querybuilder/fluent](https://www.npmjs.com/package/@react-querybuilder/fluent)       | [Demo](/demo/fluent)                          | [CodeSandbox](/sandbox?t=fluent)    | [StackBlitz](/sandbox?p=sb\&t=fluent)    |
-| [Mantine](https://mantine.dev/)                     | [@react-querybuilder/mantine](https://www.npmjs.com/package/@react-querybuilder/mantine)     | [Demo](/demo/mantine)                         | [CodeSandbox](/sandbox?t=mantine)   | [StackBlitz](/sandbox?p=sb\&t=mantine)   |
-| [MUI](https://mui.com/)                             | [@react-querybuilder/material](https://www.npmjs.com/package/@react-querybuilder/material)   | [Demo](/demo/material)                        | [CodeSandbox](/sandbox?t=material)  | [StackBlitz](/sandbox?p=sb\&t=material)  |
-| [PrimeReact](https://primereact.org/)               | [@react-querybuilder/prime](https://www.npmjs.com/package/@react-querybuilder/prime)         | [Demo](/demo/prime)                           | [CodeSandbox](/sandbox?t=prime)     | [StackBlitz](/sandbox?p=sb\&t=prime)     |
-| [React Native](https://reactnative.dev/)            | [@react-querybuilder/native](https://www.npmjs.com/package/@react-querybuilder/native)       | [Expo Snack](/sandbox?p=snack\&t=native-expo) | [CodeSandbox](/sandbox?t=native)    | [StackBlitz](/sandbox?p=sb\&t=native)    |
-| [Tremor](https://www.tremor.so/)                    | [@react-querybuilder/tremor](https://www.npmjs.com/package/@react-querybuilder/tremor)       | [Demo](/demo/tremor)                          | [CodeSandbox](/sandbox?t=tremor)    | [StackBlitz](/sandbox?p=sb\&t=tremor)    |
+| Official site                                                    | Compatibility package                                                                        | Demo                                          | CodeSandbox                         | StackBlitz                               |
+| ---------------------------------------------------------------- | -------------------------------------------------------------------------------------------- | --------------------------------------------- | ----------------------------------- | ---------------------------------------- |
+| [Ant Design](https://ant.design/)                                | [@react-querybuilder/antd](https://www.npmjs.com/package/@react-querybuilder/antd)           | [Demo](/demo/antd)                            | [CodeSandbox](/sandbox?t=antd)      | [StackBlitz](/sandbox?p=sb\&t=antd)      |
+| [Bootstrap](https://getbootstrap.com/)                           | [@react-querybuilder/bootstrap](https://www.npmjs.com/package/@react-querybuilder/bootstrap) | [Demo](/demo/bootstrap)                       | [CodeSandbox](/sandbox?t=bootstrap) | [StackBlitz](/sandbox?p=sb\&t=bootstrap) |
+| [Bulma](https://bulma.io/)                                       | [@react-querybuilder/bulma](https://www.npmjs.com/package/@react-querybuilder/bulma)         | [Demo](/demo/bulma)                           | [CodeSandbox](/sandbox?t=bulma)     | [StackBlitz](/sandbox?p=sb\&t=bulma)     |
+| [Chakra UI](https://chakra-ui.com/)                              | [@react-querybuilder/chakra](https://www.npmjs.com/package/@react-querybuilder/chakra)       | [Demo](/demo/chakra)                          | [CodeSandbox](/sandbox?t=chakra)    | [StackBlitz](/sandbox?p=sb\&t=chakra)    |
+| [Fluent UI](https://github.com/microsoft/fluentui/)              | [@react-querybuilder/fluent](https://www.npmjs.com/package/@react-querybuilder/fluent)       | [Demo](/demo/fluent)                          | [CodeSandbox](/sandbox?t=fluent)    | [StackBlitz](/sandbox?p=sb\&t=fluent)    |
+| [Mantine](https://mantine.dev/)                                  | [@react-querybuilder/mantine](https://www.npmjs.com/package/@react-querybuilder/mantine)     | [Demo](/demo/mantine)                         | [CodeSandbox](/sandbox?t=mantine)   | [StackBlitz](/sandbox?p=sb\&t=mantine)   |
+| [MUI](https://mui.com/)                                          | [@react-querybuilder/material](https://www.npmjs.com/package/@react-querybuilder/material)   | [Demo](/demo/material)                        | [CodeSandbox](/sandbox?t=material)  | [StackBlitz](/sandbox?p=sb\&t=material)  |
+| [PrimeReact](https://primereact.org/)[1](#user-content-fn-prime) | [@react-querybuilder/prime](https://www.npmjs.com/package/@react-querybuilder/prime)         | [Demo](/demo/prime)                           | [CodeSandbox](/sandbox?t=prime)     | [StackBlitz](/sandbox?p=sb\&t=prime)     |
+| [React Native](https://reactnative.dev/)                         | [@react-querybuilder/native](https://www.npmjs.com/package/@react-querybuilder/native)       | [Expo Snack](/sandbox?p=snack\&t=native-expo) | [CodeSandbox](/sandbox?t=native)    | [StackBlitz](/sandbox?p=sb\&t=native)    |
+| [Tremor](https://www.tremor.so/)                                 | [@react-querybuilder/tremor](https://www.npmjs.com/package/@react-querybuilder/tremor)       | [Demo](/demo/tremor)                          | [CodeSandbox](/sandbox?t=tremor)    | [StackBlitz](/sandbox?p=sb\&t=tremor)    |
 
 ## Other frameworks
 
@@ -519,6 +519,8 @@ import LockIcon from '@mui/icons-material/Lock';
 import LockOpenIcon from '@mui/icons-material/LockOpen';
 import RedoIcon from '@mui/icons-material/Redo';
 import UndoIcon from '@mui/icons-material/Undo';
+import VolumeOffIcon from '@mui/icons-material/VolumeOff';
+import VolumeUpIcon from '@mui/icons-material/VolumeUp';
 import Button from '@mui/material/Button';
 import Checkbox from '@mui/material/Checkbox';
 import FormControl from '@mui/material/FormControl';
@@ -557,6 +559,8 @@ const muiComponents = {
   TextareaAutosize,
   TextField, // (Use `Input` instead of `TextField` in versions lower than 7.7.1)
   UndoIcon, // (after 8.22.0)
+  VolumeOffIcon, // (after 8.29.3)
+  VolumeUpIcon, // (after 8.29.3)
 };
 
 const muiTheme = createTheme();
@@ -617,6 +621,12 @@ export function App() {
   return <QueryBuilder controlElements={shadcnControlElements} fields={fields} />;
 }
 ```
+
+<!-- -->
+
+## Footnotes
+
+1. Verified with PrimeReact v10 and PrimeIcons v7 only (the latest open source versions). Later versions require a license and are untested. [↩](#user-content-fnref-prime)
 
 
 ---
@@ -3111,7 +3121,7 @@ To enable drag-and-drop on a query builder, render the `QueryBuilderDnD` context
 
 The `@react-querybuilder/dnd` package supports multiple drag-and-drop libraries through an **adapter** pattern. Each adapter is available as a separate subpath import (e.g., `@react-querybuilder/dnd/react-dnd`), so only the adapter you use—and its corresponding library—needs to be installed.
 
-> ***Note:** The [`enableDragAndDrop`](/docs/components/querybuilder.md#enabledraganddrop) prop doesn't need to be set directly on the [`QueryBuilder`](/docs/components/querybuilder.md) component unless it's explicitly `false` to override the implicit `true` value set by `QueryBuilderDnD`.*
+> *__Note:__ The [`enableDragAndDrop`](/docs/components/querybuilder.md#enabledraganddrop) prop doesn't need to be set directly on the [`QueryBuilder`](/docs/components/querybuilder.md) component unless it's explicitly `false` to override the implicit `true` value set by `QueryBuilderDnD`.*
 
 When the `enableDragAndDrop` prop is `true`, a [drag handle](/docs/components/draghandle.md) appears on the left side of each rule and group header. Clicking and dragging the handle element allows users to visually reorder rules and groups.
 
