@@ -83,6 +83,7 @@
 - `ClassnameCondition` (interface): A classname applied only when `when` returns true for the current state.
 - `Classnames` (interface): Classnames applied to each component.
 - `ClassnameSpec` (interface): How one derived classname is composed: the `controlClassnames` keys that contribute to it (in application order, after the standard classname), plus any state-dependent classes.
+- `clearHistory` (function): Discards all undo/redo history without changing the current query.
 - `clsx` (function)
 - `coerceBigIntValue` (function): Coerces a value to a `bigint`, falling back to the parsed number when it can't be represented as one (an empty string or a decimal, for example).
 - `coerceInputType` (function): The `type` attribute an `<input>` should use for a rule. `bigint` values and the `in`/`notIn` operators (whose value is a comma-separated list) both require a text input.
@@ -448,6 +449,7 @@
 - `queryBuilderFlagDefaults` (const): Default values for all `boolean` `QueryBuilder` options.
 - `QueryBuilderFlags` (interface)
 - `QueryHistoryOptions` (interface): Options controlling how query changes are recorded for undo/redo.
+- `QueryHistoryState` (interface): Undo/redo history for a single query, as managed by `recordHistory`, `undoHistory`, `redoHistory`, and `clearHistory`.
 - `QueryManager` (class): Stateful wrapper around the `add`/`remove`/`update`/`move`/ `insert`/`group` query tools, plus rule/group factories, `validation`, and `formatting`.
 - `QueryManagerError` (class): Thrown by `QueryManager` methods in `strict` mode when an operation cannot be carried out because its target could not be used.
 - `QueryManagerOptions` (interface): Options for `QueryManager`. Mirrors the subset of `QueryBuilder` props that affect query _structure_ rather than rendering, so the same configuration objects can drive both.
@@ -455,6 +457,8 @@
 - `QueryToolOptions` (interface): Options shared by every query tool.
 - `QueryValidator` (type): Function that validates a query.
 - `quoteCypherIdentifier` (function): Renders a (possibly `.`-delimited) field name as a Cypher/GQL property path. Segments that aren't plain identifiers are backtick-quoted, with embedded backticks doubled (e.g.
+- `recordHistory` (function): Records a change from `history.present` to `query`, either as a new history entry or by absorbing it into the current one (see `shouldCoalesce`).
+- `redoHistory` (function): Restores the most recently undone query. Returns `history` as-is if there isn't one.
 - `regenerateID` (function): Generates a new `id` property for a rule.
 - `RegenerateIdOptions` (interface): Options object for `regenerateID`/`regenerateIDs`.
 - `regenerateIDs` (function): Recursively generates new `id` properties for a rule group and all its rules and subgroups.
@@ -533,6 +537,7 @@
 - `ToRuleGroupTypeIC` (type): Converts a `RuleGroupType` extension to the corresponding `RuleGroupTypeIC` type, preserving any additional properties. If the type already extends `RuleGroupTypeIC`, it is returned as-is.
 - `trimIfString` (function): Trims the value if it is a string. Otherwise returns the value as is.
 - `unchangedSignature` (const): Signature returned when two queries differ by reference only, with no observable difference in their properties.
+- `undoHistory` (function): Restores the most recent query in `past`. Returns `history` as-is if there isn't one.
 - `ungroup` (const): Replaces a group with its own rules in its parent group, without mutating the original query.
 - `ungroupInPlace` (const): Replaces a group with its own rules in its parent group, in place.
 - `UngroupMethod` (interface)
@@ -550,6 +555,7 @@
 - `UpdateValueMap` (type): A map of `UpdateableProperties` to their new values, for updating multiple properties of a rule or group in a single operation.
 - `uuidV4regex` (const)
 - `ValidationMap` (type): Map of rule/group `id` to its respective `ValidationResult`.
+- `validationMapsAreEqual` (function): Determines if two validation maps have the same keys and equivalent results. `reasons` arrays are compared shallowly, so object reasons that are recreated by the validator are not equal.
 - `ValidationResult` (interface): Object with a `valid` boolean value and optional `reasons`.
 - `ValueChangeEventHandler` (type)
 - `ValueEditorType` (type): Type of `ValueEditor` that will be displayed.

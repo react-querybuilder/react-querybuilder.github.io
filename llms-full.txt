@@ -497,6 +497,15 @@ This list shows which library components' props are accepted by the compatibilit
 | `TremorNotToggle`                  | `NotToggleProps`         | `import { Switch } from '@tremor/react'`                        |
 | `TremorValueSelector`              | `VersatileSelectorProps` | `import { MultiSelect, Select } from '@tremor/react'`           |
 
+## React Native
+
+`@react-querybuilder/native` works best with React Native 0.89 or later:
+
+* `structuredClone` is only available as a global from 0.89. Cloning or inserting rules and groups throws an error without it.
+* [Undo/redo](/docs/tips/undo-redo.md) uses `Array.prototype.toSorted`, which 0.89 polyfills if the JavaScript engine doesn't provide it.
+
+With earlier versions, load polyfills for both before rendering the query builder. Projects that only use `react-native-web` depend on their target browsers instead, and may still need polyfills. For example, Safari 15.4 has `structuredClone` but not `toSorted`, which is also used by `useAsyncOptionList`. See [Supported environments](/docs/intro.md#supported-environments).
+
 ## Preload MUI components
 
 > **Tip:** As of v6.2.0, MUI components are loaded synchronously in traditional environments. However, preloading MUI components *may* still be necessary when using React Server Components, even if the component file rendering the query builder includes the `"use client"` directive.
@@ -4007,6 +4016,20 @@ Install `react-querybuilder` using [npm](https://www.npmjs.com/), [Yarn](https:/
 npm i react-querybuilder
 ```
 
+### Supported environments
+
+The published packages use the following built-in methods and do not include polyfills for them. This applies to every build, including the `legacy-esm` files, which use older *syntax* (ES2017) but the same methods.
+
+| Method                        | Chrome/Edge | Firefox | Safari | Node.js |
+| ----------------------------- | ----------- | ------- | ------ | ------- |
+| `String.prototype.replaceAll` | 85          | 77      | 13.1   | 15      |
+| `Array.prototype.at`          | 92          | 90      | 15.4   | 16.6    |
+| `Object.hasOwn`               | 93          | 92      | 15.4   | 16.9    |
+| `structuredClone`             | 98          | 94      | 15.4   | 17      |
+| `Array.prototype.toSorted`    | 110         | 115     | 16     | 20      |
+
+To support older environments, load polyfills (e.g. from [`core-js`](https://github.com/zloirock/core-js)) before React Query Builder. For React Native, see [Compatibility packages](/docs/compat.md#react-native).
+
 ## Basics
 
 Create a basic query builder by rendering `QueryBuilder` with no props. Import the official stylesheet (available in `.css` and `.scss` formats).
@@ -6813,13 +6836,13 @@ There's no built-in control for `regexFlags`; use a custom `valueEditor` if user
 
 > *Refer to the [TypeScript reference](/docs/typescript.md) page for information about the types and interfaces referenced below.*
 
-> **TL;DR:** Each prop passed to `QueryBuilder` should have a stable reference or be memoized.
+> **TL;DR:** Each prop passed to `QueryBuilder` should have a stable reference or be memoized, except event callbacks like `onQueryChange`.
 
-Starting with version 7, all `QueryBuilder` props, components, and derived values use aggressive memoization through `React.memo`, `useMemo`, `useCallback`, and immutability tools like [`immer`](https://immerjs.github.io/immer/). These optimizations significantly improve rendering performance for complex queries, particularly when using certain style libraries. To benefit from these optimizations, every prop passed to `QueryBuilder` (except `query`, when used) must maintain a stable reference or be properly memoized. We recommend using `QueryBuilder` as an uncontrolled component (`defaultQuery` instead of `query`) for optimal performance.
+Starting with version 7, all `QueryBuilder` props, components, and derived values use aggressive memoization through `React.memo`, `useMemo`, `useCallback`, and immutability tools like [`immer`](https://immerjs.github.io/immer/). These optimizations significantly improve rendering performance for complex queries, particularly when using certain style libraries. To benefit from these optimizations, every prop passed to `QueryBuilder` (except `query`, when used, and [event callbacks](#event-callbacks)) must maintain a stable reference or be properly memoized. We recommend using `QueryBuilder` as an uncontrolled component (`defaultQuery` instead of `query`) for optimal performance.
 
 ## Avoiding common pitfalls
 
-Prevent unstable references by defining static props (objects, arrays, functions) outside the component render function. This typically applies to the `fields` array and `onQueryChange` callback. For props that must be created within the component, use `useMemo` or `useCallback` for memoization. Most importantly, avoid defining non-primitive props inline within JSX.
+Prevent unstable references by defining static props (objects, arrays, functions) outside the component render function. This typically applies to the `fields` array and functions like `getOperators` and `validator`. For props that must be created within the component, use `useMemo` or `useCallback` for memoization. Most importantly, avoid defining non-primitive props inline within JSX.
 
 <!-- -->
 
@@ -6827,14 +6850,34 @@ Prevent unstable references by defining static props (objects, arrays, functions
 
 * ✓ DO memoize objects, arrays, and other values that must be created and/or calculated within the component with `useMemo`.
 
-* ✓ DO memoize functions that must be created within the component with `useCallback`.
+* ✓ DO memoize functions that must be created within the component with `useCallback`, unless they are [event callbacks](#event-callbacks).
 
-* ⚠ DO NOT define objects, arrays, or functions inline in the JSX prop declarations.
+* ⚠ DO NOT define objects, arrays, or functions (other than [event callbacks](#event-callbacks)) inline in the JSX prop declarations.
 
   * This includes subcomponents—see [Custom component as closure](/docs/tips/common-mistakes.md#custom-component-as-closure).
   * Inline assignment of primitives like strings, numbers, and booleans is usually not a problem.
 
 ## Exceptions
+
+### Event callbacks
+
+Props that respond to events don't affect what gets rendered, so they can be defined inline without causing extra renders. `QueryBuilder` always calls the function from the latest render.
+
+* `onQueryChange`
+* `onAddRule`, `onAddGroup`, `onRemove`
+* `onMoveRule`, `onMoveGroup`
+* `onGroupRule`, `onGroupGroup`, `onUngroup`
+* `onLog`
+
+The same applies to `onRulesEngineChange`, `onAddCondition`, `onRemoveCondition`, and `onMoveCondition` on [`RulesEngineBuilder`](/docs/rules-engine.md).
+
+Other function props (`getOperators`, `getValues`, `getRuleClassname`, etc.) can change what gets rendered, so an unstable reference to any of them will re-render every rule. The exception is [`validator`](#validation-results).
+
+### Validation results
+
+An unstable `validator` reference causes validation to run again on every render, but doesn't re-render every rule by itself. `validator` functions can also return a new object each time they run. Rules only re-render because of validation if the results are different from the previous run. The elements of `reasons` arrays are compared by reference, so strings are better than objects created within the validator.
+
+### Object properties
 
 Certain props use more granular memoization. `QueryBuilder` internally memoizes individual properties of objects passed to these props:
 
@@ -6866,7 +6909,7 @@ These patterns negatively impact `QueryBuilder` performance:
 >       // `defaultQuery` instead of `query` could avoid the issue entirely.
 >       query={query}
 >       //
->       // ❌ Inline function definition. Also see note below about `useState`/`useReducer`.
+>       // ✅ Event callbacks can be defined inline.
 >       onQueryChange={q => setQuery(q)}
 >       //
 >       // ❌ Inline definition of an array that doesn't change over time.
@@ -6925,7 +6968,7 @@ Use these patterns to optimize `QueryBuilder` performance:
 >       // its reference is unimportant.
 >       defaultQuery={query}
 >       //
->       // ✅ `useState` setters and `useReducer` dispatchers always have stable references.
+>       // ✅ Event callbacks don't need stable references, although `useState` setters have them.
 >       onQueryChange={setQuery}
 >       //
 >       // ✅ `fields` array defined outside the component.
@@ -12101,34 +12144,40 @@ Every query tool accepts `freeze: false`, which skips the deep freeze applied to
 
 | Export                                       | Purpose                                                             |
 | -------------------------------------------- | ------------------------------------------------------------------- |
+| `recordHistory`                              | Records a change, coalescing it into the current entry if possible. |
+| `undoHistory` / `redoHistory`                | Restores the previous or next query.                                |
+| `clearHistory`                               | Empties both stacks without changing the current query.             |
 | `signatureOf`                                | Describes what changed between two queries.                         |
 | `structuralSignature` / `unchangedSignature` | Sentinel signatures: shape changed / nothing observable changed.    |
 | `shouldCoalesce`                             | Whether a change should be absorbed into the current history entry. |
 | `defaultCoalesceMs` / `defaultMaxHistory`    | Defaults for the coalescing window and stack depth.                 |
 
-`shouldCoalesce` is the same predicate `QueryManager` applies internally, so a port that owns its own `past`/`future` stacks records history identically without duplicating the rule:
+`recordHistory`, `undoHistory`, `redoHistory`, and `clearHistory` are pure functions that take and return a plain `QueryHistoryState` object. `QueryManager` uses the same functions internally, so a port that owns its own state records history identically without duplicating the rules:
 
 ```ts
-import { shouldCoalesce, signatureOf, unchangedSignature } from '@react-querybuilder/core';
-import type { RuleGroupTypeAny } from '@react-querybuilder/core';
+import { recordHistory, redoHistory, undoHistory } from '@react-querybuilder/core';
+import type { QueryHistoryState, RuleGroupTypeAny } from '@react-querybuilder/core';
 
-let past: RuleGroupTypeAny[] = [];
-let future: RuleGroupTypeAny[] = [];
-let lastSig = '';
-let lastAt = 0;
+let history: QueryHistoryState = {
+  past: [],
+  present: { combinator: 'and', rules: [] },
+  future: [],
+  lastSig: undefined,
+  lastAt: 0,
+};
 
-const record = (prev: RuleGroupTypeAny, next: RuleGroupTypeAny) => {
-  const sig = signatureOf(prev, next);
-  // A change with no observable difference is never recorded at all.
-  if (sig === unchangedSignature) return;
-  if (!shouldCoalesce(lastSig, sig, lastAt, Date.now())) {
-    past.push(prev);
-    future = [];
-  }
-  lastSig = sig;
-  lastAt = Date.now();
+const onChange = (query: RuleGroupTypeAny) => {
+  history = recordHistory(history, query, Date.now(), { maxHistory: 100 });
+};
+const undo = () => {
+  history = undoHistory(history);
+};
+const redo = () => {
+  history = redoHistory(history);
 };
 ```
+
+Pass plain query objects, not framework proxies or drafts. Changes are identified by reference equality, so a proxied query makes every change look structural and prevents coalescing.
 
 ## Configuration
 
@@ -14268,7 +14317,7 @@ export interface QueryManagerOptions<
 }
 ```
 
-> *Source: [/packages/core/src/utils/QueryManager.ts#L178-L332](https://github.com/react-querybuilder/react-querybuilder/blob/main/packages/core/src/utils/QueryManager.ts#L178-L332)*
+> *Source: [/packages/core/src/utils/QueryManager.ts#L179-L333](https://github.com/react-querybuilder/react-querybuilder/blob/main/packages/core/src/utils/QueryManager.ts#L179-L333)*
 
 The constructor also accepts the [guard options](#guards) `respectDisabled` (defaulting to **`true`** here, matching the `QueryBuilder` component), `queryDisabled`, and `maxLevels`, plus `resetOnFieldChange` (default `true`) and `resetOnOperatorChange` (default `false`), which mirror the props of the same names.
 

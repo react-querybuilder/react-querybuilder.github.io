@@ -2,13 +2,13 @@
 
 > *Refer to the [TypeScript reference](/docs/typescript.md) page for information about the types and interfaces referenced below.*
 
-> **TL;DR:** Each prop passed to `QueryBuilder` should have a stable reference or be memoized.
+> **TL;DR:** Each prop passed to `QueryBuilder` should have a stable reference or be memoized, except event callbacks like `onQueryChange`.
 
-Starting with version 7, all `QueryBuilder` props, components, and derived values use aggressive memoization through `React.memo`, `useMemo`, `useCallback`, and immutability tools like [`immer`](https://immerjs.github.io/immer/). These optimizations significantly improve rendering performance for complex queries, particularly when using certain style libraries. To benefit from these optimizations, every prop passed to `QueryBuilder` (except `query`, when used) must maintain a stable reference or be properly memoized. We recommend using `QueryBuilder` as an uncontrolled component (`defaultQuery` instead of `query`) for optimal performance.
+Starting with version 7, all `QueryBuilder` props, components, and derived values use aggressive memoization through `React.memo`, `useMemo`, `useCallback`, and immutability tools like [`immer`](https://immerjs.github.io/immer/). These optimizations significantly improve rendering performance for complex queries, particularly when using certain style libraries. To benefit from these optimizations, every prop passed to `QueryBuilder` (except `query`, when used, and [event callbacks](#event-callbacks)) must maintain a stable reference or be properly memoized. We recommend using `QueryBuilder` as an uncontrolled component (`defaultQuery` instead of `query`) for optimal performance.
 
 ## Avoiding common pitfalls
 
-Prevent unstable references by defining static props (objects, arrays, functions) outside the component render function. This typically applies to the `fields` array and `onQueryChange` callback. For props that must be created within the component, use `useMemo` or `useCallback` for memoization. Most importantly, avoid defining non-primitive props inline within JSX.
+Prevent unstable references by defining static props (objects, arrays, functions) outside the component render function. This typically applies to the `fields` array and functions like `getOperators` and `validator`. For props that must be created within the component, use `useMemo` or `useCallback` for memoization. Most importantly, avoid defining non-primitive props inline within JSX.
 
 <!-- -->
 
@@ -16,14 +16,34 @@ Prevent unstable references by defining static props (objects, arrays, functions
 
 * ✓ DO memoize objects, arrays, and other values that must be created and/or calculated within the component with `useMemo`.
 
-* ✓ DO memoize functions that must be created within the component with `useCallback`.
+* ✓ DO memoize functions that must be created within the component with `useCallback`, unless they are [event callbacks](#event-callbacks).
 
-* ⚠ DO NOT define objects, arrays, or functions inline in the JSX prop declarations.
+* ⚠ DO NOT define objects, arrays, or functions (other than [event callbacks](#event-callbacks)) inline in the JSX prop declarations.
 
   * This includes subcomponents—see [Custom component as closure](/docs/tips/common-mistakes.md#custom-component-as-closure).
   * Inline assignment of primitives like strings, numbers, and booleans is usually not a problem.
 
 ## Exceptions
+
+### Event callbacks
+
+Props that respond to events don't affect what gets rendered, so they can be defined inline without causing extra renders. `QueryBuilder` always calls the function from the latest render.
+
+* `onQueryChange`
+* `onAddRule`, `onAddGroup`, `onRemove`
+* `onMoveRule`, `onMoveGroup`
+* `onGroupRule`, `onGroupGroup`, `onUngroup`
+* `onLog`
+
+The same applies to `onRulesEngineChange`, `onAddCondition`, `onRemoveCondition`, and `onMoveCondition` on [`RulesEngineBuilder`](/docs/rules-engine.md).
+
+Other function props (`getOperators`, `getValues`, `getRuleClassname`, etc.) can change what gets rendered, so an unstable reference to any of them will re-render every rule. The exception is [`validator`](#validation-results).
+
+### Validation results
+
+An unstable `validator` reference causes validation to run again on every render, but doesn't re-render every rule by itself. `validator` functions can also return a new object each time they run. Rules only re-render because of validation if the results are different from the previous run. The elements of `reasons` arrays are compared by reference, so strings are better than objects created within the validator.
+
+### Object properties
 
 Certain props use more granular memoization. `QueryBuilder` internally memoizes individual properties of objects passed to these props:
 
@@ -55,7 +75,7 @@ These patterns negatively impact `QueryBuilder` performance:
 >       // `defaultQuery` instead of `query` could avoid the issue entirely.
 >       query={query}
 >       //
->       // ❌ Inline function definition. Also see note below about `useState`/`useReducer`.
+>       // ✅ Event callbacks can be defined inline.
 >       onQueryChange={q => setQuery(q)}
 >       //
 >       // ❌ Inline definition of an array that doesn't change over time.
@@ -114,7 +134,7 @@ Use these patterns to optimize `QueryBuilder` performance:
 >       // its reference is unimportant.
 >       defaultQuery={query}
 >       //
->       // ✅ `useState` setters and `useReducer` dispatchers always have stable references.
+>       // ✅ Event callbacks don't need stable references, although `useState` setters have them.
 >       onQueryChange={setQuery}
 >       //
 >       // ✅ `fields` array defined outside the component.
