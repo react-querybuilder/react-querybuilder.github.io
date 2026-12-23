@@ -1618,6 +1618,7 @@
 - `UseQueryBuilderSetup` (type)
 - `useQueryManager` (function): Subscribes to a `QueryManager` and returns its current query alongside the manager itself. The component re-renders whenever the query changes.
 - `useReactDndWarning` (function): Logs a warning if drag-and-drop is enabled but the required dependencies (`react-dnd` and either `react-dnd-html5-backend` or `react-dnd-touch-backend`) were not detected.
+- `useReusedValue` (function): Returns the previous value, in whole or in part, when it is equivalent to the new one.
 - `useRule` (function): Prepares all values and methods used by the `Rule` component.
 - `UseRule` (interface): `Rule` props.
 - `UseRuleDnD` (interface): Return type of `useRuleDnD` hook.
