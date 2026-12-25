@@ -645,6 +645,7 @@
 - `CELUnsignedIntegerLiteral` (interface)
 - `evalCELLiteralValue` (function)
 - `extractSubqueryComponents` (function)
+- `foldCELNonFinite` (function): `double("NaN"|"Infinity"|"-Infinity")` (as emitted by `formatQuery`) → number literal
 - `getCELIdentifierFromChain` (function)
 - `getCELIdentifierFromNegatedChain` (function)
 - `isCELAddition` (function)
