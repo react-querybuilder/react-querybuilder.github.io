@@ -167,6 +167,7 @@ type ExportFormat =
   | 'drizzle'
   | 'tanstack_db'
   | 'prisma'
+  | 'prisma_orm'
   | 'sequelize'
   | 'cypher'
   | 'gql'

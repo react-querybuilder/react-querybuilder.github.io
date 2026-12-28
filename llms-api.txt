@@ -176,6 +176,7 @@
 - `defaultRuleGroupProcessorParameterized` (const): Rule group processor used by `formatQuery` for "parameterized" and "parameterized_named" formats.
 - `defaultRuleGroupProcessorPinecone` (const): Rule group processor used by `formatQuery` for "pinecone" format. Produces a Pinecone metadata filter object.
 - `defaultRuleGroupProcessorPrisma` (const): Rule group processor used by `formatQuery` for "prisma" format.
+- `defaultRuleGroupProcessorPrismaORM` (const): Default rule group processor used by `formatQuery` for the "prisma_orm" format (Prisma ORM 8+). The returned function can be passed to the `.where()` method of a model.
 - `defaultRuleGroupProcessorQdrant` (const): Rule group processor used by `formatQuery` for "qdrant" format. Produces a Qdrant [`Filter`](https://qdrant.tech/documentation/concepts/filtering/) object.
 - `defaultRuleGroupProcessorSequelize` (const): Rule group processor used by `formatQuery` for "sequelize" format.
 - `defaultRuleGroupProcessorSPARQL` (const): Rule group processor used by `formatQuery` for "sparql" format.
@@ -203,6 +204,7 @@
 - `defaultRuleProcessorParameterized` (const): Default rule processor used by `formatQuery` for "parameterized" and "parameterized_named" formats.
 - `defaultRuleProcessorPinecone` (const): Default rule processor used by `formatQuery` for "pinecone" format. Returns a Pinecone metadata filter object, or `false` if the rule can't be expressed (see `formatCapabilities`).
 - `defaultRuleProcessorPrisma` (const): Default rule processor used by `formatQuery` for "prisma" format.
+- `defaultRuleProcessorPrismaORM` (const): Default rule processor used by `formatQuery` for the "prisma_orm" format (Prisma ORM 8+).
 - `defaultRuleProcessorQdrant` (const): Default rule processor used by `formatQuery` for "qdrant" format. Returns a Qdrant filter condition, or `false` if the rule can't be expressed (see `formatCapabilities`).
 - `defaultRuleProcessorSequelize` (const): Default rule processor used by `formatQuery` for the "sequelize" format.
 - `defaultRuleProcessorSPARQL` (const): Default rule processor used by `formatQuery` for "sparql" format.
@@ -440,6 +442,9 @@
 - `prepareRuleOrGroup` (function): Ensures that a rule or group is valid. See `prepareRule` and `prepareRuleGroup`.
 - `prismaFallback` (const): Default fallback object used by `formatQuery` for "prisma" format.
 - `prismaOperators` (const): Maps a (lowercase) `DefaultOperatorName` to a Prisma ORM operator.
+- `prismaORMFallback` (const): Default fallback callback used by `formatQuery` for the "prisma_orm" format. Matches all rows, but Prisma doesn't consider it a filter so it can't be used for bulk updates/deletes.
+- `PrismaORMFunctionsLike` (interface): Minimal structural shape of the `fns` object that Prisma ORM 8+ passes to `where` callbacks. Declared locally so the public type surface of this package never references `@prisma/*`.
+- `PrismaORMWhereCallback` (type): Return type of `defaultRuleGroupProcessorPrismaORM`—the function assignable to the `.where()` method of a Prisma ORM 8+ model.
 - `processMatchMode` (function): Transforms - `match: { mode: "atLeast", threshold: 1 }` to `match: { mode: "some" }` - `match: { mode: "atMost", threshold: 0 }` to `match: { mode: "none" }`.
 - `QueryActionCallbacks` (interface): Confirmation callbacks invoked before a mutation is applied. Their return values are interpreted differently depending on the operation:
 - `QueryActionHandlers` (interface): The seven mutations a query builder performs. Each takes the current query and returns the next one, or `undefined` when the mutation was aborted—because the target is disabled, a confirmation callbac…
@@ -927,6 +932,7 @@
 - `getDatetimeRuleProcessorParameterized` (function): Generates a rule processor with date/time features for use by `formatQuery` with the "parameterized" and "parameterized_named" formats.
 - `getDatetimeRuleProcessorPinecone` (function): Generates a rule processor with date/time features for use by `formatQuery` with the "pinecone" format. Pinecone has no date type, so date values (incl.
 - `getDatetimeRuleProcessorPrisma` (function): Generates a rule processor with date/time features for use by `formatQuery` with the "prisma" format.
+- `getDatetimeRuleProcessorPrismaORM` (function): Generates a rule processor with date/time features for use by `formatQuery` with the "prisma_orm" format.
 - `getDatetimeRuleProcessorQdrant` (function): Generates a rule processor with date/time features for use by `formatQuery` with the "qdrant" format.
 - `getDatetimeRuleProcessorSequelize` (function): Generates a rule processor with date/time features for use by `formatQuery` with the "sequelize" format.
 - `getDatetimeRuleProcessorSPARQL` (function): Generates a rule processor with date/time features for use by `formatQuery` with the "sparql" format.
@@ -978,6 +984,7 @@
 - `datetimeRuleProcessorParameterized` (const): `formatQuery` rule processor for "parameterized"/"parameterized_named" formats
 - `datetimeRuleProcessorPinecone` (const): `formatQuery` rule processor for "pinecone" format
 - `datetimeRuleProcessorPrisma` (const): `formatQuery` rule processor for "prisma" format
+- `datetimeRuleProcessorPrismaORM` (const): `formatQuery` rule processor for "prisma_orm" format
 - `datetimeRuleProcessorQdrant` (const): `formatQuery` rule processor for "qdrant" format
 - `datetimeRuleProcessorSequelize` (const): `formatQuery` rule processor for "sequelize" format
 - `datetimeRuleProcessorSPARQL` (const): `formatQuery` rule processor for "sparql" format using date-fns
@@ -1010,6 +1017,7 @@
 - `datetimeRuleProcessorParameterized` (const): `formatQuery` rule processor for "parameterized"/"parameterized_named" formats using Day.js
 - `datetimeRuleProcessorPinecone` (const): `formatQuery` rule processor for "pinecone" format
 - `datetimeRuleProcessorPrisma` (const): `formatQuery` rule processor for "prisma" format using Day.js
+- `datetimeRuleProcessorPrismaORM` (const): `formatQuery` rule processor for "prisma_orm" format
 - `datetimeRuleProcessorQdrant` (const): `formatQuery` rule processor for "qdrant" format
 - `datetimeRuleProcessorSequelize` (const): `formatQuery` rule processor for "sequelize" format using Day.js
 - `datetimeRuleProcessorSPARQL` (const): `formatQuery` rule processor for "sparql" format using Day.js
@@ -1042,6 +1050,7 @@
 - `datetimeRuleProcessorParameterized` (const): `formatQuery` rule processor for "parameterized"/"parameterized_named" formats
 - `datetimeRuleProcessorPinecone` (const): `formatQuery` rule processor for "pinecone" format
 - `datetimeRuleProcessorPrisma` (const): `formatQuery` rule processor for "prisma" format
+- `datetimeRuleProcessorPrismaORM` (const): `formatQuery` rule processor for "prisma_orm" format
 - `datetimeRuleProcessorQdrant` (const): `formatQuery` rule processor for "qdrant" format
 - `datetimeRuleProcessorSequelize` (const): `formatQuery` rule processor for "sequelize" format
 - `datetimeRuleProcessorSPARQL` (const): `formatQuery` rule processor for "sparql" format using JavaScript `Date`
@@ -1074,6 +1083,7 @@
 - `datetimeRuleProcessorParameterized` (const): `formatQuery` rule processor for "parameterized"/"parameterized_named" formats
 - `datetimeRuleProcessorPinecone` (const): `formatQuery` rule processor for "pinecone" format
 - `datetimeRuleProcessorPrisma` (const): `formatQuery` rule processor for "prisma" format
+- `datetimeRuleProcessorPrismaORM` (const): `formatQuery` rule processor for "prisma_orm" format
 - `datetimeRuleProcessorQdrant` (const): `formatQuery` rule processor for "qdrant" format
 - `datetimeRuleProcessorSequelize` (const): `formatQuery` rule processor for "sequelize" format
 - `datetimeRuleProcessorSPARQL` (const): `formatQuery` rule processor for "sparql" format using Luxon
@@ -1160,6 +1170,7 @@
 - `defaultNLSerializers` (const): Built-in "natural_language" serializers rendering each function as an English noun phrase (e.g. `the product of X and Y`, `the absolute value of X`). `min`/`max` join their operands with commas.
 - `defaultPainlessSerializers` (const): Built-in "elasticsearch" (Painless script) serializers. Arithmetic and `mod` emit parenthesized infix (`+ - * / %`); `abs` emits `Math.abs(...)`; `min`/`max` fold into nested `Math.min`/`Math.max`; `u…
 - `defaultParameterizedSerializers` (const): Built-in "parameterized" / "parameterized_named" serializers. The parameterized walker binds `value` leaves as placeholders and passes the resulting placeholder/field strings to these serializers exac…
+- `defaultPrismaORMSerializers` (const): Built-in "prisma_orm" serializers. Arithmetic and `mod` emit parenthesized infix SQL (`+ - * / %`); `abs` emits `abs(...)`; `min`/`max` emit `least(...)`/`greatest(...)` (or `min(...)`/`max(...)` for…
 - `defaultSPARQLSerializers` (const): Built-in "sparql" (SPARQL 1.1 FILTER expression) serializers. Arithmetic uses native infix operators; `abs`/`ucase`/`lcase` are native functions.
 - `defaultSpELInverse` (const): Built-in `SpELInverse` registry (mirror of `defaultSpELSerializers`).
 - `defaultSpELSerializers` (const): Built-in "spel" (Spring Expression Language) expression serializers.
@@ -1189,6 +1200,7 @@
 - `expressionRuleProcessorMongoDBQuery` (const): Ready-to-use "mongodb_query" rule processor bound to `defaultMongoDBSerializers`.
 - `expressionRuleProcessorNL` (const): Ready-to-use "natural_language" rule processor bound to `defaultNLSerializers`.
 - `expressionRuleProcessorParameterized` (const): Ready-to-use "parameterized"/"parameterized_named" rule processor bound to `defaultParameterizedSerializers`.
+- `expressionRuleProcessorPrismaORM` (const): Ready-to-use "prisma_orm" rule processor bound to `defaultPrismaORMSerializers`.
 - `expressionRuleProcessorSequelize` (const): Ready-to-use "sequelize" rule processor bound to `defaultSQLSerializers`.
 - `expressionRuleProcessorSPARQL` (const): Ready-to-use "sparql" rule processor bound to `defaultSPARQLSerializers`.
 - `expressionRuleProcessorSpEL` (const): Ready-to-use "spel" rule processor bound to `defaultSpELSerializers`.
@@ -1211,6 +1223,7 @@
 - `getExpressionRuleProcessorMongoDBQuery` (function): Generates a rule processor with expression support for use by `formatQuery` with the "mongodb_query" format. Expression rules emit MongoDB aggregation-expression form (`{ $expr: { ...
 - `getExpressionRuleProcessorNL` (function): Generates a rule processor with expression support for use by `formatQuery` with the "natural_language" format.
 - `getExpressionRuleProcessorParameterized` (function): Generates a rule processor with expression support for use by `formatQuery` with the "parameterized" and "parameterized_named" formats.
+- `getExpressionRuleProcessorPrismaORM` (function): Generates a rule processor with expression support for use by `formatQuery` with the "prisma_orm" format.
 - `getExpressionRuleProcessorSequelize` (function): Generates a rule processor with expression support for use by `formatQuery` with the "sequelize" format.
 - `getExpressionRuleProcessorSPARQL` (function): Generates a rule processor with expression support for `formatQuery` with the "sparql" format.
 - `getExpressionRuleProcessorSpEL` (function): Generates a rule processor with expression support for `formatQuery` with the "spel" format.
@@ -1239,12 +1252,17 @@
 - `MongoDBExpressionParser` (type): A `getExpression` handler for `parseMongoDB`.
 - `MongoDBInverse` (type): Inverse of `defaultMongoDBSerializers`: maps MongoDB aggregation-operator names to `fn` keys for the import direction (parsing). Keyed by operator token (e.g. `$multiply`).
 - `ParameterizedSerializerRegistry` (type): Map of registry keys to `SQLSerializer` entries (the "parameterized" / "parameterized_named" formats).
+- `PrismaORMRawTag` (type): Template tag based on Prisma ORM's `fns.raw`. Interpolated fields and fragments are rendered as SQL; other values are bound as parameters.
+- `PrismaORMSerializeContext` (interface): Prisma ORM serialization context: the raw SQL tag, the model accessor used to resolve `field` operands, and an optional function to wrap literal values before they are bound.
+- `PrismaORMSerializer` (type): Prisma ORM serializer: receives the raw SQL tag, the format options, then the already-serialized argument operands (Prisma fields, SQL fragments, or literal values), and returns a SQL fragment.
+- `PrismaORMSerializerRegistry` (type): Map of registry keys to `PrismaORMSerializer` entries.
 - `QuoteEscapeStyle` (type): Escape style for quoted leaves: `backslash` escapes `\` and quote (`\`, `\'`); `double` doubles quote (`''`, SpEL); `quote-only` backslash-escapes quote only (non-executable NL).
 - `quoteLeaf` (function): Quotes a non-numeric leaf value with `quote`, escaping embedded quote chars when asked.
 - `ResolvedExpressions` (interface): Expression operands resolved from a rule's `lhs` property and its `value`/`valueSource` (when `valueSource` is `"expression"`). Returned by `getRuleExpressions`.
 - `serializeDrizzle` (function): Recursively serializes an expression node to a Drizzle operand (`Column`, `SQL` fragment, or literal).
 - `serializeInfix` (function): Recursively serializes an expression node to a string fragment for the "infix" string formats (cel, spel, cypher, sparql, jsonata).
 - `serializeMongoAgg` (function): Recursively serializes an expression node to a MongoDB aggregation-expression value.
+- `serializePrismaORM` (function): Recursively serializes an expression node to a Prisma ORM operand (field, SQL fragment, or literal).
 - `serializeTanStackDb` (function): Recursively serializes an expression node to a TanStack DB expression.
 - `SpELExpressionParser` (type): A `getExpression` handler for `parseSpEL`.
 - `SpELInverse` (interface): Inverse of `defaultSpELSerializers` for the import direction (parsing).

@@ -202,7 +202,7 @@ Export format support for subqueries varies by implementation:
 | ------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
 | Full          | "jsonlogic"[1](#user-content-fn-1), "jsonata", "cel", "spel", "natural_language", ~~"mongodb"~~, "mongodb_query"                               |
 | Partial       | "sql"[2](#user-content-fn-2), "parameterized"[2](#user-content-fn-2), "drizzle"[2](#user-content-fn-2), "elasticsearch"[3](#user-content-fn-3) |
-| None          | "parameterized_named"[4](#user-content-fn-4), "prisma", "sequelize", "tanstack_db", "ldap"                                                     |
+| None          | "parameterized_named"[4](#user-content-fn-4), "prisma", "prisma_orm", "sequelize", "tanstack_db", "ldap"                                       |
 
 > **Caution:** In unsupported formats, rules with valid `match` properties are treated as invalid and ignored during export.
 

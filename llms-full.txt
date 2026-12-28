@@ -2806,6 +2806,30 @@ const sparql = formatQuery(query, {
 // or:  `NOW() - ?lastLogin > "P30D"^^xsd:duration`
 ```
 
+### Prisma ORM 8+
+
+The `datetimeRuleProcessorPrismaORM` rule processor handles the "prisma_orm" export format. Values are converted to the type that the Prisma field accepts:
+
+| Prisma field type                                         | Value                   |
+| --------------------------------------------------------- | ----------------------- |
+| `DateTime`                                                | `Date`                  |
+| `Date`                                                    | String (`"1969-01-01"`) |
+| `DateTime(as: string)`                                    | String (full ISO 8601)  |
+| `Time`                                                    | Unchanged               |
+| Types based on `Temporal` (e.g. `DateTime(as: temporal)`) | Not supported           |
+
+```ts
+import { datetimeRuleProcessorPrismaORM } from '@react-querybuilder/datetime/dayjs';
+
+const where = formatQuery(query, {
+  format: 'prisma_orm',
+  fields,
+  ruleProcessor: datetimeRuleProcessorPrismaORM,
+});
+
+const users = await db.orm.public.User.where(where).all();
+```
+
 ### Natural language
 
 The `datetimeRuleProcessorNL` formats date/time values using `Intl.DateTimeFormat`. By default, the formatter is instantiated as follows:
@@ -3681,6 +3705,7 @@ Every export format that can represent a computed operand has a ready-to-use `ex
 | `elasticsearch`          | `expressionRuleProcessorElasticSearch` | —                                                                          |
 | `natural_language`       | `expressionRuleProcessorNL`            | —                                                                          |
 | `drizzle`                | `expressionRuleProcessorDrizzle`       | `columns`, `drizzleOperators`                                              |
+| `prisma_orm`             | `expressionRuleProcessorPrismaORM`     | — (provided by Prisma)                                                     |
 | `sequelize`              | `expressionRuleProcessorSequelize`     | `sequelizeOperators`, `sequelizeWhere`, `sequelizeLiteral`, `sequelizeCol` |
 | `tanstack_db`            | `expressionRuleProcessorTanStackDB`    | `tanStackDbOperators`, `_tanstackDbRefs`, `_tanstackDbPrimaryRef`          |
 
@@ -3713,6 +3738,23 @@ const sequelizeWhere = formatQuery(query, {
   },
 });
 ```
+
+The `prisma_orm` format (Prisma ORM 8+) builds expressions with Prisma's `fns.raw`. Custom serializers receive a similar template tag, but without the need to call `.returns()`:
+
+```ts
+import { getExpressionRuleProcessorPrismaORM } from '@react-querybuilder/expr';
+
+const where = formatQuery(query, {
+  format: 'prisma_orm',
+  ruleProcessor: getExpressionRuleProcessorPrismaORM({
+    soundex: (raw, _options, arg) => raw`soundex(${arg})`,
+  }),
+});
+
+const users = await db.orm.public.User.where(where).all();
+```
+
+This format is tested with PostgreSQL. For SQLite (untested), set `preset: 'sqlite'` so that `min`/`max` resolve to `MIN`/`MAX`.
 
 > **Note:** JSONLogic's `+ - * /`, `%`, `min`, and `max` are stock operations, but `abs`, `upper`, and `lower` (and any custom function) are not—register them before evaluating. The package exports `jsonLogicExpressionOperators` covering the built-ins:
 >
@@ -6381,6 +6423,43 @@ const fields = Object.entries(getTableColumns(myTable)).map(([key, col]) =>
 
 #### Prisma ORM
 
+##### Prisma ORM 8+
+
+*Tested with `@prisma/orm-postgres` v8.0.*
+
+The contract describes each model's fields. Relations are stored separately, so they don't need to be excluded.
+
+```ts
+import { contract } from './prisma/db';
+
+const inputTypes: Record<string, string> = {
+  text: 'text',
+  int4: 'number',
+  float8: 'number',
+  numeric: 'number',
+  date: 'date',
+  time: 'time',
+  timestamptz: 'datetime-local',
+};
+
+const { fields: modelFields } = contract.domain.namespaces.public.models.User;
+
+const fields = Object.entries(modelFields).map(([name, { type }]) => {
+  // e.g. "pg/timestamptz-date@1" => "timestamptz"
+  const datatype = type.codecId.replace(/^\w+\/(\w+).*$/, '$1');
+  return {
+    name,
+    value: name,
+    label: name,
+    datatype,
+    inputType: inputTypes[datatype] ?? null,
+    ...(datatype === 'bool' ? { valueEditorType: 'checkbox' } : {}),
+  };
+});
+```
+
+##### Prisma ORM 7 and earlier
+
 *Tested with `prisma`/`@prisma/client` v7.10 (`prisma-client-js` generator).*
 
 The generated client exposes the data model as `Prisma.dmmf`. Relation fields are excluded since they can't be filtered directly. The runtime DMMF omits default values, so `defaultValue` is not included.
@@ -6452,7 +6531,7 @@ const fields = Object.entries(User.getAttributes()).map(([key, attr]) => {
 });
 ```
 
-> **Tip:** To generate queries for ORMs, use [`formatQuery`](/docs/utils/export.md#orms) with the `"drizzle"`, `"prisma"`, or `"sequelize"` format.
+> **Tip:** To generate queries for ORMs, use [`formatQuery`](/docs/utils/export.md#orms) with the `"drizzle"`, `"prisma"` (Prisma 7 and earlier), `"prisma_orm"` (Prisma 8+), or `"sequelize"` format.
 
 ### MongoDB
 
@@ -8691,7 +8770,7 @@ First name starts with 'Stev', and Age is between '18' and '65', and (Last name 
 
 ### `prisma`
 
-Pass as `where`. No `valueSource: 'field'` support.
+For Prisma ORM 7 and earlier. Pass as `where`. No `valueSource: 'field'` support.
 
 ```ts
 import { formatQuery } from '@react-querybuilder/core';
@@ -8710,6 +8789,16 @@ Output
   ]
 }
 ```
+
+### `prisma_orm`
+
+```ts
+import { formatQuery } from '@react-querybuilder/core';
+
+formatQuery(query, 'prisma_orm');
+```
+
+For Prisma ORM 8+. Returns `(model, { fns }) => condition`. Pass to `.where()`, e.g. `db.orm.public.User.where(where).all()`.
 
 ### `drizzle`
 
@@ -9519,7 +9608,7 @@ Export format support for subqueries varies by implementation:
 | ------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
 | Full          | "jsonlogic"[1](#user-content-fn-1), "jsonata", "cel", "spel", "natural_language", ~~"mongodb"~~, "mongodb_query"                               |
 | Partial       | "sql"[2](#user-content-fn-2), "parameterized"[2](#user-content-fn-2), "drizzle"[2](#user-content-fn-2), "elasticsearch"[3](#user-content-fn-3) |
-| None          | "parameterized_named"[4](#user-content-fn-4), "prisma", "sequelize", "tanstack_db", "ldap"                                                     |
+| None          | "parameterized_named"[4](#user-content-fn-4), "prisma", "prisma_orm", "sequelize", "tanstack_db", "ldap"                                       |
 
 > **Caution:** In unsupported formats, rules with valid `match` properties are treated as invalid and ignored during export.
 
@@ -9890,6 +9979,7 @@ type ExportFormat =
   | 'drizzle'
   | 'tanstack_db'
   | 'prisma'
+  | 'prisma_orm'
   | 'sequelize'
   | 'cypher'
   | 'gql'
@@ -10309,9 +10399,36 @@ See also: [`paramPrefix`](#parameter-prefix) and [generating parameter names](#g
 
 #### Prisma ORM
 
+| Prisma version | Format         | Output                             |
+| -------------- | -------------- | ---------------------------------- |
+| 8 and later    | `"prisma_orm"` | Function for the `.where()` method |
+| 7 and earlier  | `"prisma"`     | Object for `where` properties      |
+
+##### Prisma ORM 8+
+
+Generate functions for the [`.where()` method](https://www.prisma.io/docs/orm/reference/orm-client) using the "prisma_orm" format:
+
+```ts
+const where = formatQuery(query, 'prisma_orm');
+// typeof where === 'function'
+const users = await db.orm.public.User.where(where).all();
+```
+
+Prisma provides everything the function needs, so no `context` is required. `.where()` calls can be chained to add conditions that aren't in the original query.
+
+* **Databases:** This format is tested with PostgreSQL. SQLite, MySQL, and MariaDB use the same callback API but are untested. MongoDB is not supported because its `where()` method doesn't accept a function.
+* **Empty queries:** If a query has no valid rules, all rows match when reading. Prisma refuses to run bulk updates and deletes with such a filter (`ORM.WHERE_MISSING`).
+* **Unknown fields:** Prisma throws an error (`ORM.FIELD_UNKNOWN`) if a rule refers to a field that doesn't exist in the model. An error is also thrown if the field's type doesn't support the operator, such as "contains" on a number field.
+* **Field-to-field comparisons** (`valueSource: "field"`) are supported except with "contains", "beginsWith", "endsWith", and their negations. Those rules are ignored.
+* **[Match modes](/docs/tips/subqueries.md)** are not supported. Rules with a valid `match` property are ignored.
+
+For date/time fields, use the rule processor from [`@react-querybuilder/datetime`](/docs/datetime.md#prisma-orm-8).
+
+##### Prisma ORM 7 and earlier
+
 Generate objects for Prisma ORM `where` properties using the "prisma" format:
 
-> *Note: Prisma does not support field-to-field comparisons, so rules with `valueSource: "field"` will always be invalid.*
+> *Note: This format does not support field-to-field comparisons, so rules with `valueSource: "field"` will always be invalid.*
 
 ```ts
 const where = formatQuery(query, 'prisma');
@@ -11208,6 +11325,8 @@ The [`diagnostics` format](#diagnostics) reports these values with a `NON_FINITE
 
 By default, values for "contains", "beginsWith", "endsWith" (and their negations) are inserted into `LIKE` patterns as-is, so `%` and `_` in values act as wildcards. Set `escapeLikeWildcards: true` (SQL formats only: `sql`, `parameterized`, `parameterized_named`) to escape `%`, `_`, and `\` (plus `[` for the `mssql` preset) with a backslash and append an `escape '\'` clause, so values match literally. The `mysql` preset emits `escape '\\'` to account for backslash escaping in string literals; this assumes the default `sql_mode` (not `NO_BACKSLASH_ESCAPES`). Applies to inline literals and bound parameters, but not to rules with `valueSource: 'field'` or `valueSource: 'parameter'`.
 
+The `prisma_orm` format also escapes values, but Prisma has no way to add an `escape` clause. This works for PostgreSQL, MySQL, and MariaDB, where backslash is the default escape character, but not for SQLite.
+
 ```ts
 const query = {
   combinator: 'and',
@@ -11656,6 +11775,7 @@ formatQuery(query, { format: 'sql', preset: 'mssql' });
 | `'milvus'`              | `''`                          |
 | `'drizzle'`             | `undefined`                   |
 | `'prisma'`              | `{}`                          |
+| `'prisma_orm'`          | `fns.and()`                   |
 | `'sequelize'`           | `{}`                          |
 | `'tanstack_db'`         | `eq(1, 1)`                    |
 
@@ -14342,7 +14462,7 @@ export interface QueryManagerOptions<
 }
 ```
 
-> *Source: [/packages/core/src/utils/QueryManager.ts#L179-L333](https://github.com/react-querybuilder/react-querybuilder/blob/main/packages/core/src/utils/QueryManager.ts#L179-L333)*
+> *Source: [/packages/core/src/utils/QueryManager.ts#L180-L334](https://github.com/react-querybuilder/react-querybuilder/blob/main/packages/core/src/utils/QueryManager.ts#L180-L334)*
 
 The constructor also accepts the [guard options](#guards) `respectDisabled` (defaulting to **`true`** here, matching the `QueryBuilder` component), `queryDisabled`, and `maxLevels`, plus `resetOnFieldChange` (default `true`) and `resetOnOperatorChange` (default `false`), which mirror the props of the same names.
 

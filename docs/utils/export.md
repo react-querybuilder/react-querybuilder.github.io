@@ -206,9 +206,36 @@ See also: [`paramPrefix`](#parameter-prefix) and [generating parameter names](#g
 
 #### Prisma ORM
 
+| Prisma version | Format         | Output                             |
+| -------------- | -------------- | ---------------------------------- |
+| 8 and later    | `"prisma_orm"` | Function for the `.where()` method |
+| 7 and earlier  | `"prisma"`     | Object for `where` properties      |
+
+##### Prisma ORM 8+
+
+Generate functions for the [`.where()` method](https://www.prisma.io/docs/orm/reference/orm-client) using the "prisma_orm" format:
+
+```ts
+const where = formatQuery(query, 'prisma_orm');
+// typeof where === 'function'
+const users = await db.orm.public.User.where(where).all();
+```
+
+Prisma provides everything the function needs, so no `context` is required. `.where()` calls can be chained to add conditions that aren't in the original query.
+
+* **Databases:** This format is tested with PostgreSQL. SQLite, MySQL, and MariaDB use the same callback API but are untested. MongoDB is not supported because its `where()` method doesn't accept a function.
+* **Empty queries:** If a query has no valid rules, all rows match when reading. Prisma refuses to run bulk updates and deletes with such a filter (`ORM.WHERE_MISSING`).
+* **Unknown fields:** Prisma throws an error (`ORM.FIELD_UNKNOWN`) if a rule refers to a field that doesn't exist in the model. An error is also thrown if the field's type doesn't support the operator, such as "contains" on a number field.
+* **Field-to-field comparisons** (`valueSource: "field"`) are supported except with "contains", "beginsWith", "endsWith", and their negations. Those rules are ignored.
+* **[Match modes](/docs/tips/subqueries.md)** are not supported. Rules with a valid `match` property are ignored.
+
+For date/time fields, use the rule processor from [`@react-querybuilder/datetime`](/docs/datetime.md#prisma-orm-8).
+
+##### Prisma ORM 7 and earlier
+
 Generate objects for Prisma ORM `where` properties using the "prisma" format:
 
-> *Note: Prisma does not support field-to-field comparisons, so rules with `valueSource: "field"` will always be invalid.*
+> *Note: This format does not support field-to-field comparisons, so rules with `valueSource: "field"` will always be invalid.*
 
 ```ts
 const where = formatQuery(query, 'prisma');
@@ -1105,6 +1132,8 @@ The [`diagnostics` format](#diagnostics) reports these values with a `NON_FINITE
 
 By default, values for "contains", "beginsWith", "endsWith" (and their negations) are inserted into `LIKE` patterns as-is, so `%` and `_` in values act as wildcards. Set `escapeLikeWildcards: true` (SQL formats only: `sql`, `parameterized`, `parameterized_named`) to escape `%`, `_`, and `\` (plus `[` for the `mssql` preset) with a backslash and append an `escape '\'` clause, so values match literally. The `mysql` preset emits `escape '\\'` to account for backslash escaping in string literals; this assumes the default `sql_mode` (not `NO_BACKSLASH_ESCAPES`). Applies to inline literals and bound parameters, but not to rules with `valueSource: 'field'` or `valueSource: 'parameter'`.
 
+The `prisma_orm` format also escapes values, but Prisma has no way to add an `escape` clause. This works for PostgreSQL, MySQL, and MariaDB, where backslash is the default escape character, but not for SQLite.
+
 ```ts
 const query = {
   combinator: 'and',
@@ -1553,6 +1582,7 @@ formatQuery(query, { format: 'sql', preset: 'mssql' });
 | `'milvus'`              | `''`                          |
 | `'drizzle'`             | `undefined`                   |
 | `'prisma'`              | `{}`                          |
+| `'prisma_orm'`          | `fns.and()`                   |
 | `'sequelize'`           | `{}`                          |
 | `'tanstack_db'`         | `eq(1, 1)`                    |
 

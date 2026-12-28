@@ -443,7 +443,7 @@ First name starts with 'Stev', and Age is between '18' and '65', and (Last name 
 
 ### `prisma`
 
-Pass as `where`. No `valueSource: 'field'` support.
+For Prisma ORM 7 and earlier. Pass as `where`. No `valueSource: 'field'` support.
 
 ```ts
 import { formatQuery } from '@react-querybuilder/core';
@@ -462,6 +462,16 @@ Output
   ]
 }
 ```
+
+### `prisma_orm`
+
+```ts
+import { formatQuery } from '@react-querybuilder/core';
+
+formatQuery(query, 'prisma_orm');
+```
+
+For Prisma ORM 8+. Returns `(model, { fns }) => condition`. Pass to `.where()`, e.g. `db.orm.public.User.where(where).all()`.
 
 ### `drizzle`
 

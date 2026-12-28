@@ -260,6 +260,7 @@ Every export format that can represent a computed operand has a ready-to-use `ex
 | `elasticsearch`          | `expressionRuleProcessorElasticSearch` | —                                                                          |
 | `natural_language`       | `expressionRuleProcessorNL`            | —                                                                          |
 | `drizzle`                | `expressionRuleProcessorDrizzle`       | `columns`, `drizzleOperators`                                              |
+| `prisma_orm`             | `expressionRuleProcessorPrismaORM`     | — (provided by Prisma)                                                     |
 | `sequelize`              | `expressionRuleProcessorSequelize`     | `sequelizeOperators`, `sequelizeWhere`, `sequelizeLiteral`, `sequelizeCol` |
 | `tanstack_db`            | `expressionRuleProcessorTanStackDB`    | `tanStackDbOperators`, `_tanstackDbRefs`, `_tanstackDbPrimaryRef`          |
 
@@ -292,6 +293,23 @@ const sequelizeWhere = formatQuery(query, {
   },
 });
 ```
+
+The `prisma_orm` format (Prisma ORM 8+) builds expressions with Prisma's `fns.raw`. Custom serializers receive a similar template tag, but without the need to call `.returns()`:
+
+```ts
+import { getExpressionRuleProcessorPrismaORM } from '@react-querybuilder/expr';
+
+const where = formatQuery(query, {
+  format: 'prisma_orm',
+  ruleProcessor: getExpressionRuleProcessorPrismaORM({
+    soundex: (raw, _options, arg) => raw`soundex(${arg})`,
+  }),
+});
+
+const users = await db.orm.public.User.where(where).all();
+```
+
+This format is tested with PostgreSQL. For SQLite (untested), set `preset: 'sqlite'` so that `min`/`max` resolve to `MIN`/`MAX`.
 
 > **Note:** JSONLogic's `+ - * /`, `%`, `min`, and `max` are stock operations, but `abs`, `upper`, and `lower` (and any custom function) are not—register them before evaluating. The package exports `jsonLogicExpressionOperators` covering the built-ins:
 >
