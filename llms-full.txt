@@ -9606,9 +9606,9 @@ Export format support for subqueries varies by implementation:
 
 | Support level | Formats                                                                                                                                        |
 | ------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
-| Full          | "jsonlogic"[1](#user-content-fn-1), "jsonata", "cel", "spel", "natural_language", ~~"mongodb"~~, "mongodb_query"                               |
+| Full          | "jsonlogic"[1](#user-content-fn-1), "jsonata", "cel", "spel", "cypher", "natural_language", ~~"mongodb"~~, "mongodb_query"                     |
 | Partial       | "sql"[2](#user-content-fn-2), "parameterized"[2](#user-content-fn-2), "drizzle"[2](#user-content-fn-2), "elasticsearch"[3](#user-content-fn-3) |
-| None          | "parameterized_named"[4](#user-content-fn-4), "prisma", "prisma_orm", "sequelize", "tanstack_db", "ldap"                                       |
+| None          | "parameterized_named"[4](#user-content-fn-4), "prisma", "prisma_orm", "sequelize", "tanstack_db", "ldap", "gql", "gremlin", "sparql"           |
 
 > **Caution:** In unsupported formats, rules with valid `match` properties are treated as invalid and ignored during export.
 
@@ -10990,6 +10990,37 @@ Output (string):
 
 ```text
 n.firstName = 'Steve' AND n.lastName = 'Vai'
+```
+
+Rules with [match modes](/docs/tips/subqueries.md) are exported to "cypher" as list predicates (`all()`, `any()`, `none()`) or, for modes with a threshold, as the `size()` of a filtered list. In subqueries on object properties, field names in rules with `valueSource: "field"` refer to properties of the same list element. GQL has no equivalent syntax, so these rules are omitted from "gql".
+
+```ts
+formatQuery(
+  {
+    combinator: 'and',
+    rules: [
+      {
+        field: 'n.tags',
+        operator: '=',
+        match: { mode: 'some' },
+        value: { combinator: 'and', rules: [{ field: '', operator: 'beginsWith', value: 'a' }] },
+      },
+      {
+        field: 'n.scores',
+        operator: '=',
+        match: { mode: 'atLeast', threshold: 2 },
+        value: { combinator: 'and', rules: [{ field: '', operator: '>', value: 90 }] },
+      },
+    ],
+  },
+  'cypher'
+);
+```
+
+Output (string):
+
+```text
+any(elem_alias IN n.tags WHERE elem_alias STARTS WITH 'a') AND size([elem_alias IN n.scores WHERE elem_alias > 90]) >= 2
 ```
 
 ### SPARQL
