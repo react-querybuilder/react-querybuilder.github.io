@@ -1256,8 +1256,8 @@
 - `PrismaORMSerializeContext` (interface): Prisma ORM serialization context: the raw SQL tag, the model accessor used to resolve `field` operands, and an optional function to wrap literal values before they are bound.
 - `PrismaORMSerializer` (type): Prisma ORM serializer: receives the raw SQL tag, the format options, then the already-serialized argument operands (Prisma fields, SQL fragments, or literal values), and returns a SQL fragment.
 - `PrismaORMSerializerRegistry` (type): Map of registry keys to `PrismaORMSerializer` entries.
-- `QuoteEscapeStyle` (type): Escape style for quoted leaves: `backslash` escapes `\` and quote (`\`, `\'`); `double` doubles quote (`''`, SpEL); `quote-only` backslash-escapes quote only (non-executable NL).
-- `quoteLeaf` (function): Quotes a non-numeric leaf value with `quote`, escaping embedded quote chars when asked.
+- `QuoteEscapeStyle` (type): Escape style for quoted leaves: `backslash` escapes `\` and quote (`\`, `\'`); `backslash-newlines` also escapes LF/CR, for languages that don't allow them in string literals (CEL, SPARQL); `double` d…
+- `quoteLeaf` (function): Quotes a non-numeric leaf value with `quote`, escaping embedded quote chars. Ignores the `escapeQuotes` option, which some formats set to `false` for `valueSource: "expression"`.
 - `ResolvedExpressions` (interface): Expression operands resolved from a rule's `lhs` property and its `value`/`valueSource` (when `valueSource` is `"expression"`). Returned by `getRuleExpressions`.
 - `serializeDrizzle` (function): Recursively serializes an expression node to a Drizzle operand (`Column`, `SQL` fragment, or literal).
 - `serializeInfix` (function): Recursively serializes an expression node to a string fragment for the "infix" string formats (cel, spel, cypher, sparql, jsonata).
