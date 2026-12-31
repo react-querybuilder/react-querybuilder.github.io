@@ -341,6 +341,7 @@
 - `isFlexibleOptionGroupArray` (function): Determines if a `FlexibleOptionList` is a `FlexibleOptionGroup` array.
 - `isFullOptionArray` (function): Determines if an array is a flat array of `FullOption`.
 - `isFullOptionGroupArray` (function): Determines if a `FlexibleOptionList` is a `OptionGroup` array of `FullOption`.
+- `isInt64Only` (function): Whether a value is a `bigint` outside the safe range of `number` that fits in an `int64`. Those stay `bigint`s in MongoDB queries; BSON drivers wrap anything larger.
 - `isOptionGroupArray` (function): Determines if an `OptionList` is an `OptionGroup` array.
 - `isPojo` (function): Determines if a variable is a plain old JavaScript object, aka POJO.
 - `isRegexOperator` (function): Determines whether an operator is a regular expression operator (`matches`/`doesNotMatch`, case-insensitive).
@@ -521,6 +522,7 @@
 - `standardClassnames` (const): Standard classnames applied to each component.
 - `strictAbortReasons` (const): Abort reasons that `QueryManager`'s `strict` mode treats as errors.
 - `StrictOptions` (interface): Per-call overrides for `QueryManager`'s abort handling. Every mutating method accepts these alongside the options of the query tool it delegates to.
+- `stringifyFinite` (function): `stringifyWithBigInts`, but returns `''` if the output would contain `NaN` or `±Infinity`, which `JSON.stringify` writes as `null`. Checks values after `toJSON`.
 - `stringifyWithBigInts` (function): Equivalent to `JSON.stringify(value)`, except `bigint` values are written as JSON numbers with all of their digits instead of throwing an error.
 - `StringUnionToFlexibleOptionArray` (type)
 - `StringUnionToFullOptionArray` (type)
