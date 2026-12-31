@@ -10636,6 +10636,24 @@ Output (JSON object):
 { "$and": [{ "firstName": "Steve" }, { "lastName": "Vai" }] }
 ```
 
+`bigint` values outside the safe range of the `number` type are kept as `bigint`s, which the MongoDB driver sends as 64-bit integers. Those within the safe range, or too large for a 64-bit integer, are converted to `number`.
+
+`JSON.stringify` throws an error if the query object contains a `bigint`. To write them as JSON numbers with all of their digits (as the "mongodb" format does), use `stringifyWithBigInts`:
+
+```ts
+import { formatQuery, stringifyWithBigInts } from 'react-querybuilder';
+
+const query = {
+  combinator: 'and',
+  rules: [{ field: 'id', operator: '=', value: 9007199254740993n }],
+};
+
+stringifyWithBigInts(formatQuery(query, 'mongodb_query'));
+// '{"id":9007199254740993}'
+```
+
+Note that `JSON.parse` rounds these numbers.
+
 ### Common Expression Language
 
 For [Common Expression Language (CEL)](https://cel.dev) output, use the "cel" format.
@@ -13464,6 +13482,20 @@ Output:
   ]
 }
 ```
+
+### Large integers
+
+By default, integers outside the safe range of the `number` type (beyond `Number.MAX_SAFE_INTEGER` or `Number.MIN_SAFE_INTEGER`) are rounded. To generate `bigint` values for them instead, use the `bigIntOnOverflow` option.
+
+```ts
+parseCEL('id == 9007199254740993');
+// { combinator: 'and', rules: [{ field: 'id', operator: '=', value: 9007199254740992 }] }
+
+parseCEL('id == 9007199254740993', { bigIntOnOverflow: true });
+// { combinator: 'and', rules: [{ field: 'id', operator: '=', value: 9007199254740993n }] }
+```
+
+This option applies to `parseSQL`, `parseSpEL`, `parseCEL`, `parseJSONata`, `parseCypher`/`parseGQL`, `parseSPARQL`, and `parseGremlin`. Integers within the safe range are always `number`s. `parseMongoDB` keeps any `bigint` values in the object it's given, but numbers in a JSON string are rounded.
 
 ### Independent combinators
 

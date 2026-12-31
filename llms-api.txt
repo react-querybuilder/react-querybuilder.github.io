@@ -521,6 +521,7 @@
 - `standardClassnames` (const): Standard classnames applied to each component.
 - `strictAbortReasons` (const): Abort reasons that `QueryManager`'s `strict` mode treats as errors.
 - `StrictOptions` (interface): Per-call overrides for `QueryManager`'s abort handling. Every mutating method accepts these alongside the options of the query tool it delegates to.
+- `stringifyWithBigInts` (function): Equivalent to `JSON.stringify(value)`, except `bigint` values are written as JSON numbers with all of their digits instead of throwing an error.
 - `StringUnionToFlexibleOptionArray` (type)
 - `StringUnionToFullOptionArray` (type)
 - `stripParamPrefix` (function): Strips a leading `paramPrefix` from a named-parameter value if present. Inverse of `withParamPrefix`; used to normalize parameter names for validation/lookup.
