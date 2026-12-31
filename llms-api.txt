@@ -344,7 +344,7 @@
 - `isOptionGroupArray` (function): Determines if an `OptionList` is an `OptionGroup` array.
 - `isPojo` (function): Determines if a variable is a plain old JavaScript object, aka POJO.
 - `isRegexOperator` (function): Determines whether an operator is a regular expression operator (`matches`/`doesNotMatch`, case-insensitive).
-- `isRegexRuleInvalid` (function): Determines whether a rule is a `matches`/`doesNotMatch` rule with an invalid pattern. Rules with a `valueSource` other than `"value"` are never considered invalid.
+- `isRegexRuleInvalid` (function): Determines whether a rule is a `matches`/`doesNotMatch` rule with an invalid pattern. Rules with a `valueSource` other than `"value"` or a `match` mode are never considered invalid.
 - `isRuleGroup` (function): Determines if an object is a `RuleGroupType` or `RuleGroupTypeIC`.
 - `isRuleGroupType` (function): Determines if an object is a `RuleGroupType`.
 - `isRuleGroupTypeIC` (function): Determines if an object is a `RuleGroupTypeIC`.
