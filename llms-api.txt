@@ -529,7 +529,7 @@
 - `SubscriptionChange` (interface): What changed in the notification a `QueryManager.subscribe` listener is receiving.
 - `substringOperators` (const): Substring/text-matching operators (`contains`, `beginsWith`, `endsWith`, and negations).
 - `TestID` (const): Component identifiers for testing.
-- `toArray` (function): Splits a string by comma (or `splitChar`) then trims each element. Arrays are returned as is except any string elements are trimmed.
+- `toArray` (function): Splits a string by comma (or `splitChar`) then trims each element. Arrays are shallow-copied, with elements left as is.
 - `toFlatOptionArray` (function): Flattens `FlexibleOptionGroup` arrays into `BaseOption` arrays. If the array is already flat, it is returned as is.
 - `ToFlexibleOption` (type): Utility type to turn an `Option`, `ValueOption`, or `BaseOption` into a `FlexibleOption`.
 - `toFullOption` (function): Converts an `Option` or `ValueOption` (i.e., `BaseOption`) into a `FullOption`. Full options are left unchanged.

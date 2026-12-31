@@ -1117,6 +1117,23 @@ Pass an object as the second argument for fine-grained output control:
 
 Render values as numbers instead of quoted strings using `parseNumbers: true`. See [Number parsing](/docs/utils/misc.md#number-parsing) for details.
 
+Numeric strings that aren't plain number literals, like those with separators or fractions, are exported as the parsed number:
+
+```ts
+const query = {
+  combinator: 'and',
+  rules: [
+    { field: 'population', operator: 'in', value: ['1,234', '5_678'] },
+    { field: 'cups', operator: '=', value: '1 1/2' },
+  ],
+};
+
+formatQuery(query, { format: 'sql', parseNumbers: true });
+/*
+"(population in (1234, 5678) and cups = 1.5)"
+*/
+```
+
 #### Preserve value order
 
 `formatQuery` sorts "between"/"notBetween" values in ascending order when `parseNumbers` renders them as numbers. Disable with `preserveValueOrder`:
