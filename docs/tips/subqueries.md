@@ -206,6 +206,43 @@ Export format support for subqueries varies by implementation:
 
 > **Caution:** In unsupported formats, rules with valid `match` properties are treated as invalid and ignored during export.
 
+### Field configuration during export
+
+Pass `fields` to `formatQuery` to apply configuration like `validator`, `inputType` (see [`parseNumbers`](/docs/utils/export.md#parse-numbers)), and `datatype` to rules in subqueries. The configuration for a rule's `field` comes from the first match in this order:
+
+1. The `subproperties` of the array field.
+2. An entry in `fields` with the full name, e.g. `nestedObjectArray.firstName`.
+3. An entry in `fields` with the same name, e.g. `firstName`.
+
+Rules with an empty `field` (for primitive arrays) use the configuration of the array field, except for its `validator`.
+
+```ts
+const query: RuleGroupType = {
+  combinator: 'and',
+  rules: [
+    {
+      field: 'items',
+      operator: '=',
+      match: { mode: 'all' },
+      value: { combinator: 'and', rules: [{ field: 'price', operator: '<', value: '5' }] },
+    },
+  ],
+};
+
+formatQuery(query, {
+  format: 'cel',
+  parseNumbers: 'strict-limited',
+  fields: [
+    {
+      name: 'items',
+      label: 'Items',
+      subproperties: [{ name: 'price', label: 'Price', inputType: 'number' }],
+    },
+  ],
+});
+// `items.all(elem_alias, elem_alias.price < 5)`
+```
+
 <!-- -->
 
 ## Footnotes
