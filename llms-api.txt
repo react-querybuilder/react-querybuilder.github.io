@@ -422,6 +422,7 @@
 - `ParameterizedNamedSQL` (interface): Object produced by `formatQuery` for the `"parameterized_named"` format.
 - `ParameterizedSQL` (interface): Object produced by `formatQuery` for the `"parameterized"` format.
 - `parseNumber` (function): Converts a string to a number. Uses native `parseFloat` if `parseNumbers` is "native", otherwise uses [`numeric-quantity`](https://jakeboone02.github.io/numeric-quantity/).
+- `parseNumberForFormat` (function): `parseNumber` as `formatQuery` applies it: with `bigIntOnOverflow`, integers outside the safe range of `number` become `bigint`s, for all `parseNumbers` methods.
 - `ParseNumberMethod` (type): Parsing algorithms used by `parseNumber`.
 - `ParseNumberOptions` (interface): Options object for `parseNumber`.
 - `ParseNumbersPropConfig` (type): Options for the `parseNumbers` prop of `QueryBuilder`.
@@ -533,6 +534,7 @@
 - `substringOperators` (const): Substring/text-matching operators (`contains`, `beginsWith`, `endsWith`, and negations).
 - `TestID` (const): Component identifiers for testing.
 - `toArray` (function): Splits a string by comma (or `splitChar`) then trims each element. Arrays are shallow-copied, with elements left as is.
+- `toCELNumber` (function): Renders a numeric value as a CEL number literal.
 - `toFlatOptionArray` (function): Flattens `FlexibleOptionGroup` arrays into `BaseOption` arrays. If the array is already flat, it is returned as is.
 - `ToFlexibleOption` (type): Utility type to turn an `Option`, `ValueOption`, or `BaseOption` into a `FlexibleOption`.
 - `toFullOption` (function): Converts an `Option` or `ValueOption` (i.e., `BaseOption`) into a `FullOption`. Full options are left unchanged.
@@ -543,6 +545,7 @@
 - `toRegExpSource` (function): Returns the pattern string of a `RegExp` (its `source`) or the string itself.
 - `ToRuleGroupType` (type): Converts a `RuleGroupTypeIC` extension to the corresponding `RuleGroupType` type, preserving any additional properties. If the type already extends `RuleGroupType` (non-IC), it is returned as-is.
 - `ToRuleGroupTypeIC` (type): Converts a `RuleGroupType` extension to the corresponding `RuleGroupTypeIC` type, preserving any additional properties. If the type already extends `RuleGroupTypeIC`, it is returned as-is.
+- `toSpELNumber` (function): Renders a numeric value as a SpEL number literal.
 - `trimIfString` (function): Trims the value if it is a string. Otherwise returns the value as is.
 - `unchangedSignature` (const): Signature returned when two queries differ by reference only, with no observable difference in their properties.
 - `undoHistory` (function): Restores the most recent query in `past`. Returns `history` as-is if there isn't one.
