@@ -660,6 +660,7 @@
 - `foldCELNonFinite` (function): `double("NaN"|"Infinity"|"-Infinity")` (as emitted by `formatQuery`) → number literal
 - `getCELIdentifierFromChain` (function)
 - `getCELIdentifierFromNegatedChain` (function)
+- `hasUnsupportedAliasReference` (function): Whether `node` references an enclosing subquery's alias, or accesses `alias` with brackets. Neither can be represented as a field name.
 - `isCELAddition` (function)
 - `isCELBooleanLiteral` (function)
 - `isCELBytesLiteral` (function)
