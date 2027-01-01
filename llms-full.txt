@@ -11915,6 +11915,26 @@ formatQuery(query, { format: 'sql', preset: 'mssql' });
 | `'sequelize'`           | `{}`                          |
 | `'tanstack_db'`         | `eq(1, 1)`                    |
 
+Groups that have no rules, and aren't negated, use the fallback expression (formats with an empty or `undefined` fallback, "jsonlogic", "elasticsearch", "sequelize", and "prisma_orm" omit them if they're nested). Two related cases don't:
+
+* Nested groups in which every rule is ignored (because it's invalid or muted, for example) are omitted, as are rules with a match mode if nothing is left of the subquery. If nothing is left of the entire query, the fallback expression is used.
+* Groups that have no rules and are negated (`not: true`) match nothing, so they're exported as an expression that is always false, like `NOT (1 = 1)` in the "sql" format. This doesn't apply to the vector database formats, which omit them.
+
+```ts
+const rule = { field: 'firstName', operator: '=', value: 'Steve' };
+const invalid = { field: 'lastName', operator: 'in', value: [] };
+
+formatQuery({ combinator: 'or', rules: [rule, { combinator: 'and', rules: [] }] }, 'sql');
+// "(firstName = 'Steve' or (1 = 1))"
+formatQuery({ combinator: 'or', rules: [rule, { combinator: 'and', rules: [invalid] }] }, 'sql');
+// "(firstName = 'Steve')"
+formatQuery(
+  { combinator: 'or', rules: [rule, { combinator: 'and', not: true, rules: [] }] },
+  'sql'
+);
+// "(firstName = 'Steve' or NOT (1 = 1))"
+```
+
 ### Value sources
 
 When a rule's `valueSource` property is "field", no parameters are generated.
@@ -13555,7 +13575,7 @@ Output:
 
 ### Empty groups
 
-`formatQuery` replaces empty groups with a condition that matches everything, like `(1 = 1)` or `1 == 1`. `parseSQL`, `parseCEL`, `parseSpEL`, `parseJSONata`, `parseSPARQL`, and `parseCypher`/`parseGQL` import a comparison of the number 1 with itself as an empty group, and `parseMongoDB` does the same for conditions like `{ $expr: true }` within `$or`, `$not`, and `$nor`. Negated match-all conditions are imported as a negated group *containing* an empty group, since `formatQuery` ignores `not` on an empty group itself.
+`formatQuery` replaces empty groups with a condition that matches everything, like `(1 = 1)` or `1 == 1`. `parseSQL`, `parseCEL`, `parseSpEL`, `parseJSONata`, `parseSPARQL`, and `parseCypher`/`parseGQL` import a comparison of the number 1 with itself as an empty group, and `parseMongoDB` does the same for conditions like `{ $expr: true }` within `$or`, `$not`, and `$nor`. Negated match-all conditions are imported as a negated group *containing* an empty group.
 
 ```ts
 parseSQL('a = 1 or 1 = 1');
