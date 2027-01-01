@@ -346,6 +346,7 @@
 - `isPojo` (function): Determines if a variable is a plain old JavaScript object, aka POJO.
 - `isRegexOperator` (function): Determines whether an operator is a regular expression operator (`matches`/`doesNotMatch`, case-insensitive).
 - `isRegexRuleInvalid` (function): Determines whether a rule is a `matches`/`doesNotMatch` rule with an invalid pattern. Rules with a `valueSource` other than `"value"` or a `match` mode are never considered invalid.
+- `isRenderedLess` (function): Whether `a` is less than `b` when both are rendered as number literals. Compares text since large `number`s don't print their exact value (`2 ** 60` prints as `1152921504606847000`, not `...6976`).
 - `isRuleGroup` (function): Determines if an object is a `RuleGroupType` or `RuleGroupTypeIC`.
 - `isRuleGroupType` (function): Determines if an object is a `RuleGroupType`.
 - `isRuleGroupTypeIC` (function): Determines if an object is a `RuleGroupTypeIC`.
