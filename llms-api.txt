@@ -749,6 +749,7 @@
 - `JSONataLessThanOrEqual` (interface)
 - `JSONataList` (interface)
 - `JSONataName` (interface)
+- `JSONataNegative` (interface)
 - `JSONataNot` (interface)
 - `JSONataNotEqual` (interface)
 - `JSONataNull` (interface)
